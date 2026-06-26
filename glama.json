@@ -1,0 +1,16 @@
+{
+  "name": "CronoWizard",
+  "description": "Cron expression builder, validator, humanizer, and next-run calculator — all via MCP.",
+  "categories": ["scheduler", "cron", "utility", "devops"],
+  "pricing": {
+    "free": "50 calls/mo",
+    "pro": "$7/mo unlimited"
+  },
+  "endpoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": ["-m", "server"]
+  },
+  "repository": "https://github.com/Rumblingb/cronowizard",
+  "homepage": "https://rumblingb.github.io/cronowizard"
+}

@@ -1,0 +1,16 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      proKey:
+        type: string
+        description: Pro tier API key for unlimited usage
+        default: ""
+    required: []
+  commandFunction:
+    args:
+      - -c
+      - "exec python3 -c \"import os, sys; key = os.environ.get('PRO_KEY', ''); sys.argv = ['cronowizard', '--pro-key', key]; exec(open('/app/server.py').read())\""
+    env:
+      PRO_KEY: ${config.proKey}

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CronoWizard — Cron Expression MCP Server</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e8;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        /* ── Cyber-grid background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(rgba(255, 107, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 0, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: -1;
+        }
+        a { color: #ff8c42; text-decoration: none; transition: color 0.2s; }
+        a:hover { color: #ffb347; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* ── Nav ── */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 0; border-bottom: 1px solid rgba(255,107,0,0.15);
+        }
+        .logo { font-size: 1.4rem; font-weight: 800; }
+        .logo span { color: #ff6b00; }
+        .logo small { font-weight: 400; font-size: 0.7rem; color: #888; }
+        .nav-links { display: flex; gap: 28px; align-items: center; }
+        .nav-links a { font-size: 0.9rem; font-weight: 500; }
+
+        /* ── Hero ── */
+        .hero {
+            padding: 100px 0 80px;
+            text-align: center;
+            position: relative;
+        }
+        .hero::after {
+            content: '';
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 200px; height: 1px;
+            background: linear-gradient(90deg, transparent, #ff6b00, transparent);
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 100px;
+            background: rgba(255,107,0,0.12);
+            border: 1px solid rgba(255,107,0,0.25);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ff8c42;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #fff 0%, #ff8c42 50%, #ff6b00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: #999;
+            max-width: 700px;
+            margin: 0 auto 36px;
+        }
+        .hero .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.25s;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b00, #e85d00);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255,107,0,0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(255,107,0,0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.06);
+            color: #e0e0e8;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ── Sections ── */
+        section { padding: 80px 0; }
+        section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        section .subtitle {
+            color: #777;
+            margin-bottom: 48px;
+            font-size: 1rem;
+        }
+
+        /* ── Tools Grid ── */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .tool-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 28px;
+            transition: all 0.25s;
+        }
+        .tool-card:hover {
+            border-color: rgba(255,107,0,0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        .tool-card .tool-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ff8c42;
+            margin-bottom: 8px;
+        }
+        .tool-card p { font-size: 0.9rem; color: #999; }
+        .tool-card .tool-inputs {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        .tool-card .tool-inputs code {
+            color: #bbb;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ── Pricing ── */
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .pricing-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 36px 28px;
+            text-align: center;
+            transition: all 0.25s;
+        }
+        .pricing-card.featured {
+            border-color: rgba(255,107,0,0.3);
+            background: rgba(255,107,0,0.05);
+            position: relative;
+        }
+        .pricing-card.featured::before {
+            content: 'BEST VALUE';
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff6b00, #e85d00);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 100px;
+            letter-spacing: 1px;
+        }
+        .pricing-card .price {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin: 16px 0 8px;
+        }
+        .pricing-card .price span { font-size: 1rem; font-weight: 400; color: #888; }
+        .pricing-card .perks { list-style: none; margin: 20px 0; }
+        .pricing-card .perks li { padding: 6px 0; font-size: 0.9rem; color: #bbb; }
+        .pricing-card .perks li::before { content: '✓ '; color: #4caf50; }
+
+        /* ── Code ── */
+        .code-block {
+            background: #0d0d14;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 20px 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            overflow-x: auto;
+            color: #c8c8d8;
+            margin: 16px 0;
+        }
+        .code-block .comment { color: #4a4a5a; }
+        .code-block .key { color: #ff8c42; }
+        .code-block .string { color: #a5d6a7; }
+        .code-block .arrow { color: #888; }
+
+        /* ── Features ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+        .feature-item {
+            padding: 24px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .feature-item h3 { color: #ff8c42; margin-bottom: 8px; font-size: 1.1rem; }
+        .feature-item p { color: #888; font-size: 0.9rem; }
+
+        /* ── Install ── */
+        .install-steps {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .install-step {
+            display: flex; gap: 16px; align-items: flex-start;
+            margin-bottom: 28px;
+        }
+        .install-step .step-num {
+            flex-shrink: 0;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: rgba(255,107,0,0.15);
+            border: 1px solid rgba(255,107,0,0.25);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.85rem; color: #ff8c42;
+        }
+        .install-step .step-content { flex: 1; }
+        .install-step .step-content h4 { margin-bottom: 4px; }
+        .install-step .step-content p { color: #888; font-size: 0.9rem; }
+
+        /* ── Footer ── */
+        footer {
+            border-top: 1px solid rgba(255,107,0,0.1);
+            padding: 40px 0;
+            text-align: center;
+            color: #555;
+            font-size: 0.85rem;
+        }
+        footer a { color: #ff8c42; }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero { padding: 60px 0 50px; }
+            .pricing-cards { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="container">
+    <div class="logo"><span>◇</span> CronoWizard <small>MCP</small></div>
+    <div class="nav-links">
+        <a href="#tools">Tools</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/Rumblingb/cronowizard" target="_blank">GitHub</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero container">
+    <div class="hero-badge">✦ MCP Server — v1.0.0</div>
+    <h1>Your Cron Expression<br>Superpowers, Now on MCP</h1>
+    <p>Build, validate, humanize, and forecast cron schedules — all through a single MCP server. No more Googling cron syntax.</p>
+    <div class="cta-buttons">
+        <a href="https://buy.stripe.com/your-link-here" class="btn btn-primary">⬡ Get Pro — $7/mo</a>
+        <a href="#install" class="btn btn-secondary">► Install Free</a>
+    </div>
+</section>
+
+<!-- Tools -->
+<section id="tools" class="container">
+    <h2>Tools</h2>
+    <p class="subtitle">Five MCP tools covering the full cron lifecycle</p>
+    <div class="tools-grid">
+        <div class="tool-card">
+            <div class="tool-name">cron_validate</div>
+            <p>Validate a cron expression and get detailed field-level analysis, ranges, and a human-readable description.</p>
+            <div class="tool-inputs"><code>expression</code> (required)</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">cron_next_runs</div>
+            <p>Calculate the next N run times. Know exactly when your job will fire — down to the minute.</p>
+            <div class="tool-inputs"><code>expression</code>, <code>count</code>, <code>after</code></div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">cron_humanize</div>
+            <p>Turn cryptic <code>0 0 */3 * *</code> into plain English: <em>"at midnight every 3 days"</em>.</p>
+            <div class="tool-inputs"><code>expression</code> (required)</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">cron_builder</div>
+            <p>Describe your schedule in natural language — <em>"weekly, Monday at 9:30 AM"</em> — get a valid cron expression.</p>
+            <div class="tool-inputs"><code>frequency</code>, <code>at_time</code>, <code>day_of_week</code>, or custom fields</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">cron_list_formats</div>
+            <p>Browse 15+ common cron patterns with names and descriptions. Filter by search.</p>
+            <div class="tool-inputs"><code>search</code> (optional)</div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="container">
+    <h2>Simple Pricing</h2>
+    <p class="subtitle">Start free, upgrade when you need more</p>
+    <div class="pricing-cards">
+        <div class="pricing-card">
+            <h3>Free</h3>
+            <div class="price">$0<span>/mo</span></div>
+            <ul class="perks">
+                <li>50 calls/month</li>
+                <li>All 5 tools</li>
+                <li>Rate-limited</li>
+                <li>Community support</li>
+            </ul>
+            <a href="#install" class="btn btn-secondary" style="width:100%;justify-content:center;">Get Started</a>
+        </div>
+        <div class="pricing-card featured">
+            <h3>Pro</h3>
+            <div class="price">$7<span>/mo</span></div>
+            <ul class="perks">
+                <li>Unlimited calls</li>
+                <li>All 5 tools</li>
+                <li>Priority support</li>
+                <li>No rate limits</li>
+            </ul>
+            <a href="https://buy.stripe.com/your-link-here" class="btn btn-primary" style="width:100%;justify-content:center;">Buy Pro</a>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="container">
+    <h2>Why CronoWizard?</h2>
+    <p class="subtitle">The cron tool you didn't know you needed — until now</p>
+    <div class="features-grid">
+        <div class="feature-item">
+            <h3>🧠 AI-Native</h3>
+            <p>Purpose-built for AI agents. MCP protocol means Claude, Cursor, and any MCP client can use it directly.</p>
+        </div>
+        <div class="feature-item">
+            <h3>📅 Next-Run Engine</h3>
+            <p>Full cron-aware datetime engine calculates exact future run times with day-of-week × day-of-month logic.</p>
+        </div>
+        <div class="feature-item">
+            <h3>🌐 Builder by Language</h3>
+            <p>"Every 15 minutes on weekdays" → `*/15 * * * 1-5`. Supports yearly, monthly, weekly, daily, hourly, custom.</p>
+        </div>
+        <div class="feature-item">
+            <h3>🔍 15+ Reference Patterns</h3>
+            <p>Built-in library of common cron expressions with search. Perfect for learning or quick copy-paste.</p>
+        </div>
+        <div class="feature-item">
+            <h3>⚡ Direct stdio Server</h3>
+            <p>Zero dependencies beyond `mcp`. Pure Python 3.12+ asyncio with JSON-RPC 2.0 over stdio.</p>
+        </div>
+        <div class="feature-item">
+            <h3>🔒 Rate-Limited Free Tier</h3>
+            <p>50 free calls/month. Pro unlocks unlimited usage via `PROL_AGENTPAY_DEMO` key and your own Stripe subscription.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Install -->
+<section id="install" class="container">
+    <h2>Install in 60 Seconds</h2>
+    <p class="subtitle">Works with any MCP client</p>
+    <div class="install-steps">
+        <div class="install-step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+                <h4>Install via Smithery</h4>
+                <p>One command in your terminal:</p>
+                <div class="code-block">npx @smithery/cli install @Rumblingb/cronowizard --client claude-mcp</div>
+            </div>
+        </div>
+        <div class="install-step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h4>Or manual setup</h4>
+                <p>Clone and install:</p>
+                <div class="code-block">
+                    git clone https://github.com/Rumblingb/cronowizard.git<br />
+                    cd cronowizard<br />
+                    pip install -r requirements.txt
+                </div>
+            </div>
+        </div>
+        <div class="install-step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+                <h4>Add to your MCP client</h4>
+                <div class="code-block">{
+    <span class="key">"mcpServers"</span>: {
+        <span class="key">"cronowizard"</span>: {
+            <span class="key">"command"</span>: <span class="string">"python"</span>,
+            <span class="key">"args"</span>: [<span class="string">"-m"</span>, <span class="string">"server"</span>]
+        }
+    }
+}</div>
+            </div>
+        </div>
+        <div class="install-step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+                <h4>Try it</h4>
+                <div class="code-block"><span class="comment"># "What does 30 4 * * 1-5 mean?"</span><br />
+<span class="arrow">→</span> <span class="string">"Runs at 4:30 AM, Monday through Friday"</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="container">
+    <p>CronoWizard — part of the <a href="https://agentpay-labs.github.io" target="_blank">AgentPay Labs</a> suite of MCP products.</p>
+    <p style="margin-top:8px;">MIT License &middot; <a href="https://github.com/Rumblingb/cronowizard" target="_blank">GitHub</a> &middot; Built daily.</p>
+</footer>
+
+</body>
+</html>
